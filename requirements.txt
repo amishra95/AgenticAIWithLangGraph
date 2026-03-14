@@ -1,0 +1,18 @@
+# requirements.txt
+# Install with: pip install -r requirements.txt
+
+# ── LangGraph + LangChain core ────────────────────────────────────────────────
+langgraph>=0.2.0
+langchain>=0.2.0
+langchain-core>=0.2.0
+
+# ── LLM providers (install whichever you're using) ────────────────────────────
+langchain-openai>=0.1.0          # for OpenAI / GPT-4o
+# langchain-anthropic>=0.1.0     # for Claude (uncomment if using Anthropic)
+
+# ── Finance data ──────────────────────────────────────────────────────────────
+yfinance>=0.2.40                 # Yahoo Finance — no API key needed (used in M2)
+# alpha-vantage>=2.3.1           # AlphaVantage alternative (uncomment if preferred)
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0             # loads .env → os.environ
