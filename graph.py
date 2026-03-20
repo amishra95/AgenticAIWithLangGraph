@@ -18,8 +18,10 @@ from langgraph.graph import StateGraph, END
 from langchain_openai import ChatOpenAI
 from state import AgentState
 from nodes import ticker_intake_node, ticker_print_node
-from langgraph.prebuilt import ToolNode
+
 from tools import get_stock_price, get_recent_news
+from langgraph.prebuilt import ToolNode, tools_condition
+
 
 def build_graph():
     tools = [get_stock_price, get_recent_news]
@@ -52,7 +54,22 @@ def build_graph():
     # add_node(name, function)
     # The name is used when adding edges — it's just a string identifier.
     builder.add_node("ticker_intake", ticker_intake_node)
-    builder.add_node("ticker_print",  ticker_print_node)
+
+    builder.add_node("tools", tool_node) 
+    builder.add_node("llm", llm_with_tools)
+    builder.add_edge("ticker_intake", "llm")
+    builder.add_edge("tools", "llm")
+
+    builder.add_conditional_edges(
+        "llm",
+        tools_condition,
+        {
+            "tools": "tools",
+            END: END
+        }
+    )
+
+
 
     # ── 3. Set the entry point ────────────────────────────────────────────────
     # This tells LangGraph which node receives the initial invocation.
@@ -67,11 +84,9 @@ def build_graph():
     #       route_after_intake,        ← a function that reads state and returns a node name
     #       {"fetch": "fetch_data", "error": "error_handler"}
     #   )
-    builder.add_edge("ticker_intake", "ticker_print")
 
     # ── 5. Set the finish point ───────────────────────────────────────────────
     # END is a LangGraph sentinel — graph halts here.
-    builder.add_edge("ticker_print", END)
 
     # ── 6. Compile ────────────────────────────────────────────────────────────
     # compile() validates the graph (checks for unreachable nodes, missing edges)
