@@ -15,13 +15,20 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 from langgraph.graph import StateGraph, END
-
+from langchain_openai import ChatOpenAI
 from state import AgentState
 from nodes import ticker_intake_node, ticker_print_node
-
+from langgraph.prebuilt import ToolNode
+from tools import get_stock_price, get_recent_news
 
 def build_graph():
+    tools = [get_stock_price, get_recent_news]
+    tool_node = ToolNode(tools)
+    llm = ChatOpenAI(model="gpt-4o")
+    llm_with_tools = llm.bind_tools(tools)
+
     """
+    
     Assemble and compile the Milestone 1 graph.
 
     Graph topology:
